@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restaurant POS</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <style>
+        .table-card { cursor: pointer; height: 100px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; font-weight: bold; }
+        .table-available { background-color: #d4edda; color: #155724; }
+        .table-occupied { background-color: #f8d7da; color: #721c24; }
+        .menu-item { cursor: pointer; transition: transform 0.1s; }
+        .menu-item:active { transform: scale(0.95); }
+    </style>
+</head>
+<body>
+    <div id="app" class="container-fluid vh-100 d-flex flex-column">
+        <nav class="navbar navbar-dark bg-dark mb-3">
+            <div class="container-fluid">
+                <span class="navbar-brand mb-0 h1">Restaurant POS</span>
+                <span v-if="currentTable" class="text-white">Table: {{ currentTable.table_number }}</span>
+                <button v-if="currentTable" @click="closeTable" class="btn btn-sm btn-outline-light">Close Table</button>
+            </div>
+        </nav>
+
+        <div class="row flex-grow-1" v-if="!currentTable">
+            <!-- Table Selection View -->
+            <div class="col-12">
+                <h3>Select a Table</h3>
+                <div class="row g-3">
+                    <div class="col-md-2 col-sm-4" v-for="table in tables" :key="table.name">
+                        <div class="card table-card" :class="{'table-available': table.status === 'Available', 'table-occupied': table.status === 'Occupied'}" @click="selectTable(table)">
+                            {{ table.table_number }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row flex-grow-1" v-else>
+            <!-- Menu View -->
+            <div class="col-md-8 overflow-auto">
+                <h4>Menu</h4>
+                <div class="row g-3">
+                    <div class="col-md-3 col-sm-4" v-for="item in menuItems" :key="item.name">
+                        <div class="card menu-item h-100" @click="addToCart(item)">
+                            <div class="card-body text-center">
+                                <h5 class="card-title">{{ item.item_name }}</h5>
+                                <p class="card-text">{{ formatCurrency(item.price) }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cart View -->
+            <div class="col-md-4 bg-light border-start d-flex flex-column p-3">
+                <h4>Current Order</h4>
+                <div class="flex-grow-1 overflow-auto mb-3">
+                    <ul class="list-group">
+                        <li class="list-group-item d-flex justify-content-between align-items-center" v-for="(item, index) in cart" :key="index">
+                            <div>
+                                <div>{{ item.item_name }}</div>
+                                <small class="text-muted">{{ formatCurrency(item.price) }} x {{ item.quantity }}</small>
+                            </div>
+                            <span class="badge bg-primary rounded-pill">{{ formatCurrency(item.price * item.quantity) }}</span>
+                        </li>
+                    </ul>
+                </div>
+                <div class="d-flex justify-content-between fw-bold fs-5 mb-3">
+                    <span>Total:</span>
+                    <span>{{ formatCurrency(cartTotal) }}</span>
+                </div>
+                <button class="btn btn-success w-100 py-2" @click="placeOrder" :disabled="cart.length === 0">Place Order</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="/assets/restaurant_pos/js/pos_app.js"></script>
+    <script>
+        // In a real Frappe app, we would use frappe.call, but here we mock or use standard fetch if available
+        // For this standalone HTML, we will inline the Vue app initialization in pos_app.js
+    </script>
+</body>
+</html>
